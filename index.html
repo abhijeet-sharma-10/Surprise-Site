@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Best Friend ✨</title>
+    <style>
+        :root {
+            --bg-dark-pink: #b83b5e;
+            --bg-light-pink: #f08a5d;
+            --cream: #f9f7f7;
+            --card-back: #ffe3e3;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #b71540 0%, #e84393 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: #2d3436;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+            padding: 20px;
+        }
+
+        .active { display: flex; }
+
+        /* --- SCREEN 1: PASSCODE LOCK --- */
+        .lock-container {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 30px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 320px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .lock-title { color: white; margin-bottom: 20px; font-weight: 600; font-size: 1.3rem; letter-spacing: 1px;}
+        
+        .code-display {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .dot {
+            width: 22px;
+            height: 22px;
+            border: 2px solid white;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .dot.filled { background: white; color: #b71540; }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .key {
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #b71540;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .key:active { transform: scale(0.9); background: #ffe3e3; }
+
+        .status-message {
+            color: #ffe3e3;
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 20px;
+        }
+
+        /* --- WRONG PASSCODE SCREEN --- */
+        .wrong-container {
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 85%;
+        }
+
+        .penguin-art {
+            font-size: 5rem;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .wrong-title {
+            font-size: 2rem;
+            color: #b71540;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .try-again-btn {
+            background: #b71540;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(183, 21, 64, 0.4);
+            transition: 0.2s;
+        }
+
+        .try-again-btn:hover { transform: scale(1.05); }
+
+        /* --- SCREEN 2: HUB MENU --- */
+        .hub-title { color: white; font-size: 2rem; margin-bottom: 40px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .gift-row { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; }
+        
+        .gift-box {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            transition: transform 0.3s;
+            text-align: center;
+            width: 140px;
+        }
+
+        .gift-box:hover { transform: translateY(-10px); }
+        .gift-icon { font-size: 4rem; margin-bottom: 10px; }
+        .gift-box span { font-weight: bold; color: #b71540; }
+
+        /* --- GENERAL APPS / SLIDES DESIGN --- */
+        .app-container {
+            background: white;
+            width: 90%;
+            max-width: 800px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .app-body { padding: 40px; display: flex; flex-direction: column; align-items: center; }
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #b71540;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        /* --- GIFT 1: MEMORIES GRID (6 PHOTO GRID) --- */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-height: 70vh;
+            overflow-y: auto;
+            padding: 10px;
+            perspective: 1000px;
+        }
+
+        .card-container { height: 240px; cursor: pointer; }
+        .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
+        .card-container.is-flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 15px; display: flex; flex-direction: column; justify-content: flex-end; padding: 15px; box-sizing: border-box; }
+        .card-front { background: rgba(0,0,0,0.4); color: white; }
+        .card-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; border-radius: 15px; }
+        .card-back { background: var(--card-back); color: #4a0e17; transform: rotateY(180deg); justify-content: center; text-align: center; font-style: italic; font-size: 0.95rem; box-shadow: inset 0 0 20px rgba(0,0,0,0.05); }
+
+        /* --- GIFT 2: INTERACTIVE CAKE --- */
+        .cake-container { font-size: 6rem; position: relative; margin: 20px 0; cursor: pointer; user-select: none;}
+        .candle-flame {
+            position: absolute;
+            top: -20px;
+            left: 38%;
+            font-size: 2rem;
+            animation: flicker 0.6s infinite alternate;
+        }
+        @keyframes flicker { 0% { transform: scale(1); } 100% { transform: scale(1.2) translateY(-2px); } }
+        .cake-instructions { font-weight: bold; color: #b71540; margin-top: 10px; font-size: 1.1rem;}
+        .wish-message { display: none; text-align: center; margin-top: 20px; font-size: 1.2rem; font-style: italic; color: #636e72; line-height: 1.6;}
+
+        /* --- GIFT 3: HEART TOUCHING NOTE + US PHOTO --- */
+        .final-layout { display: flex; flex-direction: column; align-items: center; text-align: center; max-height: 75vh; overflow-y: auto; }
+        .us-photo { width: 100%; max-width: 450px; border-radius: 20px; border: 10px solid white; box-shadow: 0 10px 25px rgba(0,0,0,0.15); margin-bottom: 25px; transform: rotate(-2deg); }
+        .letter-content { font-size: 1.1rem; line-height: 1.7; font-style: italic; color: #4a4a4a; max-width: 600px; }
+    </style>
+</head>
+<body>
+
+    <!-- SCREEN 1: PASSCODE LOCK -->
+    <div class="screen active" id="screen-lock">
+        <div class="lock-container">
+            <div class="lock-title">Enter a passcode</div>
+            <div class="code-display">
+                <div class="dot" id="dot-0"></div>
+                <div class="dot" id="dot-1"></div>
+                <div class="dot" id="dot-2"></div>
+                <div class="dot" id="dot-3"></div>
+            </div>
+            <div class="keypad">
+                <button class="key" onclick="pressKey(1)">1</button>
+                <button class="key" onclick="pressKey(2)">2</button>
+                <button class="key" onclick="pressKey(3)">3</button>
+                <button class="key" onclick="pressKey(4)">4</button>
+                <button class="key" onclick="pressKey(5)">5</button>
+                <button class="key" onclick="pressKey(6)">6</button>
+                <button class="key" onclick="pressKey(7)">7</button>
+                <button class="key" onclick="pressKey(8)">8</button>
+                <button class="key" onclick="pressKey(9)">9</button>
+                <button class="key" style="background:transparent; box-shadow:none; color:white;">*</button>
+                <button class="key" onclick="pressKey(0)">0</button>
+                <button class="key" style="background:transparent; box-shadow:none; color:white;">#</button>
+            </div>
+            <div class="status-message" id="lock-status">Hint: The year this world got a little brighter! 🌟</div>
+        </div>
+    </div>
+
+    <!-- WRONG PASSCODE SCREEN -->
+    <div class="screen" id="screen-wrong">
+        <div class="wrong-container">
+            <div class="penguin-art">🐧❓🐧</div>
+            <div class="wrong-title">WRONG PASSCODE</div>
+            <button class="try-again-btn" onclick="resetLockScreen()">TRY AGAIN</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: MAIN MENU HUB -->
+    <div class="screen" id="screen-hub">
+        <div class="hub-title">Click on Gifts to Open 🎁</div>
+        <div class="gift-row">
+            <div class="gift-box" onclick="openApp('app-memories')">
+                <div class="gift-icon">📸</div>
+                <span>Memories Grid</span>
+            </div>
+            <div class="gift-box" onclick="openApp('app-wish')">
+                <div class="gift-icon">🎂</div>
+                <span>Make A Wish</span>
+            </div>
+            <div class="gift-box" onclick="openApp('app-final')">
+                <div class="gift-icon">💝</div>
+                <span>Special Letter</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- APP 1: MEMORIES GRID -->
+    <div class="screen" id="app-memories">
+        <div class="app-container">
+            <button class="back-btn" onclick="goBack()">← Back</button>
+            <div class="app-body">
+                <h2 style="color: #b71540; margin-bottom: 25px;">Little Reminders of Your Magic 🌟</h2>
+                <div class="grid-layout" id="memories-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- APP 2: MAKE A WISH -->
+    <div class="screen" id="app-wish">
+        <div class="app-container">
+            <button class="back-btn" onclick="goBack()">← Back</button>
+            <div class="app-body">
+                <h2 style="color: #b71540; margin-bottom: 10px;">Make a Wish ✨</h2>
+                <div class="cake-container" id="cake-box" onclick="blowCandle()">
+                    <div class="candle-flame" id="flame">🔥</div>
+                    🎂
+                </div>
+                <div class="cake-instructions" id="cake-hint">Click the cake to blow out the candle!</div>
+                <div class="wish-message" id="wish-note">
+                    "I made a silent wish to the universe today: May your absolute best days be ahead of you, and may this bright smile never leave your beautiful face. Happy 20th Birthday, Khushi."
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- APP 3: SPECIAL LETTER -->
+    <div class="screen" id="app-final">
+        <div class="app-container">
+            <button class="back-btn" onclick="goBack()">← Back</button>
+            <div class="app-body">
+                <div class="final-layout">
+                    <img src="khushi/us.jpg" class="us-photo" alt="Us Together">
+                    <h2 style="color: #b71540; margin-top: 10px;">To My Absolute Mahila Mitra:</h2>
+                    <p class="letter-content">
+                        Turning 20 is a beautiful milestone, Khushi, but having you walk through life right beside me is my greatest blessing. They say people come into your life for a reason, a season, or a lifetime—and with you, I’ve always known it’s a lifetime.
+                        This picture holds a thousand unsaid words, late-night conversations, and quiet memories that time could never wash away. Thank you for being my anchor when the world gets chaotic, for being the keeper of my deepest secrets, and for believing in me even when I completely blanked out on myself. You have this rare, beautiful heart that makes everyone around you want to be better, and being your best friend genuinely makes me proud.
+                        No matter where our paths lead or how much life changes in our twenties, my loyalty, love, and support for you will remain completely untouched. I will always stand by you, through every storm and every celebration. Happy 20th Birthday to my irreplaceable person. 🤍
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- PASSCODE SYSTEM SETUP ---
+        const CORRECT_CODE = "2006"; // Updated passcode to her birth year!
+        let currentInput = "";
+
+        function pressKey(num) {
+            if (currentInput.length >= 4) return;
+            currentInput += num;
+            updateDots();
+
+            if (currentInput.length === 4) {
+                setTimeout(() => {
+                    if (currentInput === CORRECT_CODE) {
+                        document.getElementById('screen-lock').classList.remove('active');
+                        document.getElementById('screen-hub').classList.add('active');
+                    } else {
+                        document.getElementById('screen-lock').classList.remove('active');
+                        document.getElementById('screen-wrong').classList.add('active');
+                    }
+                }, 400);
+            }
+        }
+
+        function updateDots() {
+            for (let i = 0; i < 4; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                if (i < currentInput.length) {
+                    dot.classList.add('filled');
+                    dot.innerText = "*";
+                } else {
+                    dot.classList.remove('filled');
+                    dot.innerText = "";
+                }
+            }
+        }
+
+        function resetLockScreen() {
+            currentInput = "";
+            updateDots();
+            document.getElementById('screen-wrong').classList.remove('active');
+            document.getElementById('screen-lock').classList.add('active');
+        }
+
+        // --- APPS NAVIGATION ---
+        function openApp(appId) {
+            document.getElementById('screen-hub').classList.remove('active');
+            document.getElementById(appId).classList.add('active');
+        }
+
+        function goBack() {
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-hub').classList.add('active');
+        }
+
+        // --- MEMORIES CONTENT POPULATION ---
+        const memoryItems = [
+            { title: "Safe Presence", text: "In a world full of temporary faces, your friendship feels exactly like coming home." },
+            { title: "Silent Comfort", text: "Sitting in absolute silence with you feels safer than speaking words with anyone else." },
+            { title: "Ultimate Anchor", text: "When my life feels completely chaotic, your guidance grounds me instantly." },
+            { title: "Endless Banter", text: "Nobody gets my broken sense of humor or hidden expressions quite like you do." },
+            { title: "Pure Heart", text: "The sheer grace and warmth you show everyone makes me proud to call you my best friend." },
+            { title: "Lifetime Promise", text: "No matter how distant our futures look, my fierce loyalty to you remains unshakeable." }
+        ];
+
+        const grid = document.getElementById('memories-grid');
+        memoryItems.forEach((item, index) => {
+            const container = document.createElement('div');
+            container.className = 'card-container';
+            container.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-front">
+                        <img src="khushi/photo${index + 1}.jpg" class="card-img">
+                        <h4 style="margin:0; text-shadow: 1px 1px 4px rgba(0,0,0,0.8);">${item.title}</h4>
+                    </div>
+                    <div class="card-back">
+                        <p>"${item.text}"</p>
+                    </div>
+                </div>
+            `;
+            container.addEventListener('click', () => container.classList.toggle('is-flipped'));
+            grid.appendChild(container);
+        });
+
+        // --- CAKE INTERACTION ---
+        function blowCandle() {
+            document.getElementById('flame').style.display = 'none';
+            document.getElementById('cake-hint').style.display = 'none';
+            document.getElementById('wish-note').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
